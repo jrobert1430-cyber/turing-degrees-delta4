@@ -1,0 +1,145 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={A Rigidity-Free Reduction of the Turing Jump and Iterated Jumps to a Three-Chart Coding Bridge in (D, <=T)},
+  pdfauthor={Josh Roberts}
+}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\leT}{\le_T}
+\newcommand{\zero}{\mathbf{0}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title{\textbf{A Rigidity-Free Reduction of the Turing Jump and Iterated Jumps to a Three-Chart Coding Bridge in \texorpdfstring{$(\mathcal{D}, \le_T)$}{(D, <=\_T)}}}
+\author{Josh Roberts}
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a rigidity-free reduction showing that, \emph{conditional on the three-chart $\Sigma_2$ XOR-meet coding-and-decoding bridge} introduced in an unrefereed note by Mira-Cult (2026), the binary Turing jump relation $w = x'$, every $k$-th iterated Turing jump $w = x^{(k)}$ (uniformly at $4$ quantifier blocks), and every finite jump singleton $\zero^{(k)}$ admit parameter-free $\Delta_4$ ($\Sigma_4 \cap \Pi_4$) definitions in the pure partial-order language $\mathcal{L} = \{\le\}$ of $(\D, \leT)$, with \textbf{zero reliance on global rigidity of $(\D, \leT)$}. Replacing Mira-Cult's singleton-fixing rigidity step with a jump-violation internal arithmetic exclusion and Shore--Slaman's (1999) unconditional jump invariance of $\operatorname{Aut}(\D)$---together with Slaman--Woodin Theorems~3.2.3/3.2.4, 4.1.4, 4.1.7, and 4.4.3---shows how the three-chart architecture would improve Shore's $\Pi_9$ (2007), Hart-Hodgson--Huang--Ng's conditional $\Pi_6$ (2026), and our companion $\Delta_6$ formalization to $\Delta_4$ without invoking unrefereed global-rigidity preprints. We accompany the reduction with a zero-dependency Lean~4.36.0 formalization (\code{turing-degrees-delta4}, $2{,}993$ LOC, $42/42$ audited theorems, $0$~\texttt{sorry}, $0$ custom axioms) that kernel-verifies the closed pure-$\{\le\}$ $\Delta_4$ ASTs, exact prenex ranks, free-variable sets, the rigidity-free blocking-ideal and three-chart soundness theorems, and explicit \code{Nonempty} consistency witnesses for every logic-free interface, while explicitly isolating the unproved paper-level decoding bridge (\code{ChartFormulaBridge}, which has no Lean non-vacuity witness) as a hypothesis.
+
+\medskip
+\noindent\textbf{MSC 2020:} 03D28 (Primary); 03D30, 03B35 (Secondary).\\
+\noindent\textbf{Keywords:} Turing degrees, Turing jump, quantifier-alternation complexity, Slaman--Woodin coding, Lean~4 formalization.
+\end{abstract}
+
+\section{Introduction and Structural Decoupling}
+
+Since Shore and Slaman~\cite{shoreslaman1999} proved that the Turing jump $x \mapsto x'$ is first-order definable in $(\D, \leT)$, determining the sharp quantifier-alternation complexity of the jump relation $w = x'$ and of arithmetic degrees in pure $\{\le\}$ has remained a central benchmark in computability theory. Shore~\cite{shore2007} obtained a local, rigidity-free $\Pi_9$ definition of $w = x'$ and $\zero'$ and a $\Sigma_7 \land \Pi_7$ definition of $w = x''$ in pure $\{\le\}$. In November~2026, Hart-Hodgson, Huang, and Ng~\cite{harthodgson2026} (unrefereed) obtained a $\Pi_6$ definition of $w = x'$ and $\zero'$ conditional on an assumption~(T). In companion work~\cite{roberts2026delta6}, we obtained uniform $\Delta_6$ definitions for $w = x'$, every iterate $w = x^{(k)}$ (which, as observed below, is itself rigidity-free via Shore--Slaman), and every arithmetic degree (under global rigidity), kernel-verifying the AST/prenex/semantics core in Lean~4.36, while charting the Level-2 lower bounds and Level~3--5 one-round persistence architecture obstructions in~\cite{roberts2026obstructions}.
+
+Concurrently, an unrefereed, non-formalized note by Mira-Cult~\cite{miracult2026} (December~7, 2026) proposed a four-block ($\Delta_4$) definition of individual arithmetic degree \emph{singletons} $x = a$ using three nested charts, a $\Sigma_2$ XOR-meet degree-output decoder, and an internal Slaman--Woodin Theorem~4.1.7 arithmetic exclusion. That note neither addresses the binary Turing jump relation $w = x'$ nor avoids global rigidity: to eliminate non-trivial automorphisms of the arithmetic ideal $I_*$ moving a fixed degree $a < \zero'$, it relies critically on global rigidity of $(\D, \leT)$ ($\operatorname{Aut}(\D) = \{\mathrm{id}\}$), invoking the unrefereed September~24, 2026 preprint of OpenAI~\cite{openai2026rigidity} (see also Marks~\cite{marks2026exposition}).
+
+\paragraph{Scope and Structural Decoupling.}
+This note does \emph{not} independently reprove or formalize the low-level $\Sigma_2$ three-chart coding primitives of~\cite{miracult2026}; rather, we isolate a clean, rigidity-free reduction \emph{modulo} the three-chart coding-and-decoding bridge (\code{ChartFormulaBridge} in Lean~4). To verify $w = x'$ inside a trial chart $f_0 : D^{M_0} \xrightarrow{\sim} I_0$ (with decoded image $I_0 = D^{M_0}$) mapping literal real rows $X_{i_0}^{(0)} \mapsto x$ and $X_{i_1}^{(0)} = (X_{i_0}^{(0)})' \mapsto w$, we do \emph{not} need $f_0(x) = x$. We only need $f_0$ to \emph{preserve the Turing jump} on $I_0$:
+\[
+  w \;=\; f_0\bigl(\deg X_{i_1}^{(0)}\bigr) \;=\; f_0\bigl((\deg X_{i_0}^{(0)})'\bigr) \;=\; \bigl(f_0(\deg X_{i_0}^{(0)})\bigr)' \;=\; x'.
+\]
+Because Shore--Slaman~\cite{shoreslaman1999} proved unconditionally (without global rigidity) that \emph{every} global automorphism of $\D$ preserves the Turing jump, Slaman--Woodin Theorem~4.4.3~\cite{slamanwoodin2005} implies that no non-jump-preserving automorphism of a countable jump ideal $I_0$ is persistent. Blocking all countably many such automorphisms reduces uniform, parameter-free, \textbf{rigidity-free} $\Delta_4$ definability of $w = x'$, every $w = x^{(k)}$, and every $\zero^{(k)}$ directly to the three-chart decoding bridge. (Note that for any singleton or total function graph, $\Sigma_4$-definability automatically yields $\Pi_4$-definability via Proposition~S in~\cite{roberts2026obstructions}; our explicit $\Pi_4$ ASTs provide direct dual constructions.)
+
+\begin{table}[ht]
+\centering
+\caption{Quantifier complexity and foundational assumptions for pure-$\{\le\}$ definability in $(\D, \leT)$.}
+\label{tab:compare}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+Work & Target Relations & Prefix & Rigidity Needed? & Lean 4 \\
+\midrule
+Shore~\cite{shore2007} & $w = x'$, $\zero'$ & $\Pi_9$ & No & No \\
+Shore~\cite{shore2007} & $w = x''$ & $\Sigma_7 \land \Pi_7$ & No & No \\
+Hart-Hodgson et~al.~\cite{harthodgson2026} & $w = x'$, $\zero'$ & $\Pi_6$ (cond.\ (T)) & No & No \\
+Roberts~\cite{roberts2026delta6} & $w = x^{(k)}$ / arith.\ singletons & $\Delta_6$ & Jump: No; sing.: Yes & Yes ($13.5\mathrm{k}$) \\
+Mira-Cult~\cite{miracult2026} & Arith.\ singletons only & $\Delta_4$ (unref.) & \textbf{Yes} (unref.) & No \\
+\textbf{This Work} & $\mathbf{w = x'}$, $\mathbf{w = x^{(k)}}$, $\mathbf{\zero^{(k)}}$ & $\mathbf{\Delta_4}$ \textbf{(cond.)} & \textbf{No} & \textbf{Yes ($42/42$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Three-Chart \texorpdfstring{$\Pi_3$}{Pi\_3} Verifier Interface and \texorpdfstring{$\Delta_4$}{Delta\_4} Pure-Order Formulas}
+
+Following the architecture of~\cite{miracult2026}, our Lean~4 syntax module \code{Delta4Formula.lean} constructs closed pure-$\{\le\}$ ASTs over the following $\Sigma_2/\Pi_3$ schematic primitives (whose full degree-theoretic realization is isolated as the external hypothesis \code{ChartFormulaBridge} rather than proved here):
+\begin{itemize}
+  \item \textbf{Strong minimal cover $\operatorname{SC}(t, x)$ ($\Pi_1$):} $x < t \land \forall u\,(u < t \to u \le x)$.
+  \item \textbf{Antichain selector $W(t; g_1, g_2)$ ($\Sigma_2$):} Slaman--Woodin~\cite[Lemma~3.1.7]{slamanwoodin2005}.
+  \item \textbf{Random-key rail $N_r(x)$ ($\Sigma_2$):} $\exists t\,[x \le b_* \land t \le a \land t \nleq b_* \land W_r(t) \land \operatorname{SC}(t, x)]$, motivated by Barmpalias--Lewis~\cite{barmpaliaslewis2012} (every $2$-random degree has a strong minimal cover) and Fubini/relativized cone-null measure.
+  \item \textbf{Positive/complement sorted tables ($\Sigma_2$) and XOR-meet degree map $F_c(i, d)$ ($\Sigma_2$):} $N_0(i) \land \exists j\,[\operatorname{Join}(i, h_c, j) \land \operatorname{Meet}(j, b_{D,c}, d)]$, together with the double-cipher omitter $\operatorname{Sep}(i, o)$ ($\Sigma_2$).
+  \item \textbf{Target jump-ideal closure ($\Pi_3$):} Exact-pair ideals $I_c(d) := (d \le p_c \land d \le q_c)$ closed under arithmetic-in via minimal-cover closure (Jockusch--Soare~\cite{jockuschsoare1970} and Jockusch--Shore~\cite{jockuschshore1984}):
+  \[
+    \forall v, u, j, w\,\bigl[(I_c(v) \land \operatorname{Join}(u, v, j) \land j < w \land C(v, w)) \to I_c(u)\bigr],
+  \]
+  where $C(v, w) := v \le w \land \forall z, j\,[(v \le z \land \operatorname{Join}(z, w, j)) \to (j = z \lor \exists m\,(z < m < j))]$ is $\Pi_2$.
+  \item \textbf{Exact-pair Peano induction ($\Pi_3$):} Negation of the $\Sigma_3$ witness to a proper inductive ideal on $N_0$, forcing standard $\omega$ via Spector~\cite{spector1956} exact pairs.
+\end{itemize}
+
+The structural modification occurs in the \textbf{internal arithmetic exclusion}. Given three nested charts $c = 0, 1, 2$ with coded jump ideals $J_c$ and target ideals $I_c$ satisfying $I_0 \subseteq I_1 \subseteq I_2$, a row $Q = X_q^{(2)}$ presenting all canonical indices of chart~$1$, a chart-$2$ row table $u(n)$ computing $Q^{(n)}$ for every standard $n$, and the finite arithmetic membership predicate $\operatorname{InI}_0(i) \iff \exists j\,(X_i^{(1)} \equiv_T X_j^{(0)})$, define $\operatorname{BadJump}(e, n)$ as the single finite arithmetic condition that $\Phi_e^{Q^{(n)}}$ graphs an order automorphism of $I_1$ preserving $I_0$ setwise such that there exist graph pairs $(i, j), (i', j')$ with
+\[
+  \operatorname{InI}_0(i) \;\land\; X_{i'}^{(1)} \equiv_T (X_i^{(1)})' \;\land\; X_{j'}^{(1)} \not\equiv_T (X_j^{(1)})'.
+\]
+Using positive and complementary $\Sigma_2$ subformula truth tables, $\neg \exists e, n\,\operatorname{BadJump}(e, n)$ is literally $\Pi_2 \subseteq \Pi_3$. Combining all verifier clauses into $V_{\text{jump}}(\bar C) \in \Pi_3$, we define for every $k \in \mathbb{N}$ (with $k = 0$ given by $i_0 = i_k$ and $k \ge 1$ by the chart-$0$ jump chain $X_{i_{m+1}}^{(0)} = (X_{i_m}^{(0)})'$):
+\begin{align*}
+  \operatorname{IterJump}_{\Sigma_4}^{(k)}(x, w) &:= \exists \bar C\,\bigl[V_{\text{jump}}(\bar C) \land \operatorname{JumpChain}_k(i_0, \dots, i_k) \land F_0(i_0, x) \land F_0(i_k, w)\bigr],\\
+  \operatorname{IterJump}_{\Pi_4}^{(k)}(x, w) &:= \neg \exists \bar C\,\bigl[V_{\text{jump}}(\bar C) \land \operatorname{JumpChain}_k(i_0, \dots, i_k) \land F_0(i_0, x) \land \neg F_0(i_k, w)\bigr],
+\end{align*}
+and write $\operatorname{Jump}_{\Sigma_4} := \operatorname{IterJump}_{\Sigma_4}^{(1)}$ and $\operatorname{Jump}_{\Pi_4} := \operatorname{IterJump}_{\Pi_4}^{(1)}$. Replacing $F_0(i_0, x)$ by $F_0(i_0, o_{\mathrm{deg}})$ (where $\forall d,\, o_{\mathrm{deg}} \le d$ pins $o_{\mathrm{deg}} = \zero$) yields $\operatorname{ZeroJump}_{\Sigma_4}^{(k)}(w)$ and $\operatorname{ZeroJump}_{\Pi_4}^{(k)}(w)$.
+
+\begin{theorem}[Kernel-Verified Pure-Order Syntax \& Prenex Bounds; \code{Delta4Formula.lean}]
+For every $k \in \mathbb{N}$:
+\begin{enumerate}
+  \item $\operatorname{Jump}_{\Sigma_4}, \operatorname{IterJump}_{\Sigma_4}^{(k)} \in \Sigma_4$ and $\operatorname{Jump}_{\Pi_4}, \operatorname{IterJump}_{\Pi_4}^{(k)} \in \Pi_4$, with free variables contained in $\{0, 1\}$.
+  \item $\operatorname{ZeroJump}_{\Sigma_4}^{(k)} \in \Sigma_4$ and $\operatorname{ZeroJump}_{\Pi_4}^{(k)} \in \Pi_4$, with free variables contained in $\{0\}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Rigidity-Free Soundness and Blocking-Ideal Realizability}
+
+\begin{theorem}[Rigidity-Free Blocking Ideal Theorem; \code{blocking\_ideal\_jump\_preservation}]
+Assuming Slaman--Woodin~\cite[Thms~4.1.4, 4.1.7, 4.4.3]{slamanwoodin2005}, Shore--Slaman~\cite{shoreslaman1999}, and countable upper bounds~\cite{kleenepost1954} (with \emph{zero} global-rigidity hypothesis), for every $x \in \D$ letting $I_0 = J(x)$ be the countable jump ideal generated by $x$, there exists a countable jump ideal $I_1 \supseteq I_0$ such that every automorphism $f_1 : I_1 \xrightarrow{\sim} I_1$ preserving $I_0$ setwise preserves the Turing jump on $I_0$:
+\[
+  \forall d \in I_0,\qquad f_1(d') = (f_1(d))'.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a presentation $P$ of $I_0$ with $p = \deg(P)$ and let $J_P = J(p) \supseteq I_0$. Any automorphism $g : I_0 \xrightarrow{\sim} I_0$ that violates the Turing jump on $I_0$ cannot be persistent: otherwise Slaman--Woodin Theorem~4.4.3 (which requires $\zero' \in I_0$, satisfied since $I_0$ is a jump ideal) extends $g$ to a global automorphism $\pi \in \operatorname{Aut}(\D)$, which preserves the Turing jump by Shore--Slaman~\cite{shoreslaman1999}, contradiction. Thus every such $g$ has a blocking degree $z_g$. For each $e \in \mathbb{N}$, if the $e$-th relation arithmetic in $p$ on $I_0$ graphs a non-jump-preserving automorphism $g_e$ of $I_0$, choose its blocker $z_e$; otherwise set $z_e = p$. Let $z_*$ bound $\{p\} \cup \{z_e : e \in \mathbb{N}\}$ and put $I_1 = J(z_*)$. For any automorphism $f_1$ of $I_1$ preserving $I_0$, since $\zero'' \in I_0$ (hence $\zero' \in I_0$ as well) we have $f_1(\zero''), f_1^{-1}(\zero'') \in I_0 \subseteq J_P$, so Slaman--Woodin Theorem~4.1.4 restricts $f_1$ to $J_P$, and Theorem~4.1.7 gives a code $e$ such that $f_1 \upharpoonright I_0$ is the $e$-th relation arithmetic in $p$. If $f_1 \upharpoonright I_0$ violated the jump, $z_e \le z_* \in I_1$ would contradict that $z_e$ blocks $g_e$.
+\end{proof}
+
+\begin{theorem}[Conditional Reduction to \code{ChartFormulaBridge}; \code{ThreeChartSemantics.lean}]
+In every accepted three-chart realization $(I_0, I_1, I_2, f_0, f_1, f_2, Q)$ (where each coded jump ideal $J_c$ equals the target ideal $I_c$ by Slaman--Woodin Thms~3.2.3/3.2.4~\cite{slamanwoodin2005}), Theorem~4.1.7 yields an arithmetic-in-$Q$ code for $f_1 = f_2 \upharpoonright I_1$, so the internal exclusion $\neg\exists e, n\,\operatorname{BadJump}(e, n)$ forces $f_0$ to preserve the Turing jump on $I_0$ (\code{accepted\_three\_chart\_preserves\_jump}). Conversely, for every $x \in \D$, taking $I_0 = J(x)$, $I_1$ from the Blocking Ideal Theorem, a presentation $Q$ of $I_1$, $I_2 = J(\deg Q)$, and identity maps $f_c = \mathrm{id}_{I_c}$ yields an accepted realization (\code{exists\_accepted\_three\_chart}). Consequently, \emph{assuming} the chart-decoding bridge hypothesis \code{ChartFormulaBridge} linking Tarski evaluation of the ASTs above to accepted three-chart realizations, for every $k \in \mathbb{N}$ and all $x, w \in \D$:
+\begin{align*}
+  \D \models \operatorname{IterJump}_{\Sigma_4}^{(k)}(x, w) \;\iff\; \D \models \operatorname{IterJump}_{\Pi_4}^{(k)}(x, w) &\;\iff\; w = x^{(k)},\\
+  \D \models \operatorname{ZeroJump}_{\Sigma_4}^{(k)}(w) \;\iff\; \D \models \operatorname{ZeroJump}_{\Pi_4}^{(k)}(w) &\;\iff\; w = \zero^{(k)}.
+\end{align*}
+\end{theorem}
+
+\section{Lean 4.36 Verification Boundary and AI-Assistance Disclosure}
+
+All $42$ headline theorems in \code{turing-degrees-delta4} (\url{https://github.com/jrobert1430-cyber/turing-degrees-delta4}) build cleanly under Lean~4.36.0 ($12/12$ jobs, $0$ warnings, $0$~\texttt{sorry}, $0$ custom axioms). Explicit kernel-checked \code{Nonempty} consistency witnesses for every logic-free interface (\code{DegreeStructure}, \code{ClassicalThreeChartAxioms}, \code{JumpIdeal}, \code{AcceptedThreeChart}) are verified in \code{NonVacuity.lean}.
+
+\paragraph{Explicit Verification Boundary.}
+As documented in \code{docs/VERIFICATION\_BOUNDARY.md}, \code{ChartFormulaBridge} is an unproved hypothesis interface (with no Lean \code{Nonempty} witness; in particular it is uninhabited on any $1$-element poset) that asserts soundness and completeness of the $\Sigma_4/\Pi_4$ pure-$\{\le\}$ ASTs relative to accepted three-chart realizations. Discharging \code{ChartFormulaBridge}---by writing out and proving (or formalizing) the full three-chart $\Sigma_2$ coding primitives of~\cite{miracult2026} (Barmpalias--Lewis $2$-random strong minimal covers, XOR-meet decoding, double-cipher omitter, exact-pair Peano standardness, and finite subformula truth-table compilation)---remains outside the scope of this note and is required before the conditional $\Delta_4$ bound becomes unconditional.
+
+\paragraph{AI-Assistance Disclosure.}
+In preparing this formalization, documentation, and manuscript, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with proof search, prenex verification, literature cross-checking, and manuscript drafting. Every formal theorem claimed in this paper is kernel-checked by Lean~4.36.0 (\texttt{lake build} and \texttt{scripts/audit\_axioms.lean}) with zero \texttt{sorry} and zero custom axioms; no LLM is required to verify any formal result.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

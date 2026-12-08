@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/jrobert1430-cyber/turing-degrees-delta4",
+  "title": "A Rigidity-Free Reduction of the Turing Jump and Iterated Jumps to a Three-Chart Coding Bridge in (D, <=_T)",
+  "author": "Josh Roberts",
+  "verified_utc": "2026-12-07T21:30:00Z",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "lean_modules": [
+    "TuringDelta4/Syntax.lean",
+    "TuringDelta4/Delta4Formula.lean",
+    "TuringDelta4/ThreeChartSemantics.lean",
+    "TuringDelta4/NonVacuity.lean"
+  ],
+  "lake_build_jobs": 12,
+  "lake_build_errors": 0,
+  "lake_build_warnings": 0,
+  "sorry_count": 0,
+  "custom_axioms": 0,
+  "audited_headline_theorems": 42,
+  "allowed_axioms_only": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "global_rigidity_assumed": false,
+  "primary_pdf_verified": "Slaman-Woodin sw.pdf Theorems 4.1.4 (p.48), 4.1.7 (p.49), 4.4.3 (p.57) + Shore-Slaman (1999) MRL 6(6):711-722",
+  "repository_url": "https://github.com/jrobert1430-cyber/turing-degrees-delta4"
+}

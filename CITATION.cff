@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "A Rigidity-Free Reduction of the Turing Jump and Iterated Jumps to a Three-Chart Coding Bridge in (D, <=_T)"
+message: "If you use this Lean 4 formalization or paper, please cite this repository."
+type: software
+authors:
+  - given-names: Josh
+    family-names: Roberts
+repository-code: "https://github.com/jrobert1430-cyber/turing-degrees-delta4"
+license: MIT
+date-released: "2026-12-07"

@@ -1,0 +1,73 @@
+\begin{thebibliography}{10}
+
+\bibitem{barmpaliaslewis2012}
+George Barmpalias and Andrew E.~M. Lewis.
+\newblock Measure and cupping in the {T}uring degrees.
+\newblock {\em Proceedings of the American Mathematical Society}, 140(10):3607--3622, 2012.
+
+\bibitem{harthodgson2026}
+Nathan Hart-Hodgson, Jiahui Huang, and Chi~Kin Ng.
+\newblock On the quantifier complexity of defining the {T}uring jump in the partial order of {T}uring degrees.
+\newblock Caltech $\times$ SAIR Mathathon (Problem~3, Team Shandong; unrefereed), \url{https://github.com/harthodg/turing-jump-quantifier-complexity}, November 2026.
+
+\bibitem{jockuschshore1984}
+Carl~G. Jockusch and Richard~A. Shore.
+\newblock Pseudo-jump operators {II}: Transfinite iterations, hierarchies and minimal covers.
+\newblock {\em Journal of Symbolic Logic}, 49(4):1205--1236, 1984.
+
+\bibitem{jockuschsoare1970}
+Carl~G. Jockusch and Robert~I. Soare.
+\newblock Minimal covers and arithmetical sets.
+\newblock {\em Proceedings of the American Mathematical Society}, 25(4):856--859, 1970.
+
+\bibitem{kleenepost1954}
+Stephen~C. Kleene and Emil~L. Post.
+\newblock The upper semi-lattice of degrees of recursive unsolvability.
+\newblock {\em Annals of Mathematics}, 59(3):379--407, 1954.
+
+\bibitem{marks2026exposition}
+Andrew Marks.
+\newblock Rigidity of the {T}uring degrees (after {OpenAI}).
+\newblock Expository notes, UC Berkeley (\url{https://math.berkeley.edu/~marks/notes/aut.pdf}), October 2026.
+
+\bibitem{miracult2026}
+{Mira-Cult}.
+\newblock Four-block ({$\Delta_4$}) definitions of arithmetic {T}uring degrees and a two-block lower bound.
+\newblock Unrefereed GitHub note \texttt{Mira-Cult/math}, commit \texttt{67e4d74}, \url{https://github.com/Mira-Cult/math/tree/67e4d741503d11e6968c076f398dd5fee39ecd55/notes/logic/turing-degree-four-block-definitions}, December 2026.
+
+\bibitem{openai2026rigidity}
+{OpenAI}.
+\newblock Rigidity of the {T}uring degrees.
+\newblock OpenAI Mathematics Preprints repository (\url{https://github.com/openai/math}, commit \texttt{adc7f12}; unrefereed), September 2026.
+
+\bibitem{roberts2026obstructions}
+Josh Roberts.
+\newblock Definability obstructions in {$(\mathcal{D}, \le_T)$}: A {Lean~4.36} map of level-2 lower bounds and level~3--5 architecture obstructions.
+\newblock Companion Lean 4.36 repository \texttt{turing-degrees-obstructions}, \url{https://github.com/jrobert1430-cyber/turing-degrees-obstructions}, December 2026.
+
+\bibitem{roberts2026delta6}
+Josh Roberts.
+\newblock Uniform {$\Delta_6$}-definability of the {T}uring jump, iterated jumps, and every arithmetic degree in {$(\mathcal{D}, \le_T)$}.
+\newblock Companion Lean 4.36 repository \texttt{turing-degrees-delta6}, \url{https://github.com/jrobert1430-cyber/turing-degrees-delta6}, December 2026.
+
+\bibitem{shore2007}
+Richard~A. Shore.
+\newblock Direct and local definitions of the {T}uring jump.
+\newblock {\em Journal of Mathematical Logic}, 7(2):229--262, 2007.
+
+\bibitem{shoreslaman1999}
+Richard~A. Shore and Theodore~A. Slaman.
+\newblock Defining the {T}uring jump.
+\newblock {\em Mathematical Research Letters}, 6(6):711--722, 1999.
+
+\bibitem{slamanwoodin2005}
+Theodore~A. Slaman and W.~Hugh Woodin.
+\newblock Definability in degree structures.
+\newblock Unpublished monograph manuscript, \url{https://math.berkeley.edu/~slaman/talks/sw.pdf}, July 2005.
+
+\bibitem{spector1956}
+Clifford Spector.
+\newblock On degrees of recursive unsolvability.
+\newblock {\em Annals of Mathematics}, 64(3):581--592, 1956.
+
+\end{thebibliography}

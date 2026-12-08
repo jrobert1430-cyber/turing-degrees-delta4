@@ -1,0 +1,6 @@
+name = "TuringDelta4"
+version = "0.1.0"
+defaultTargets = ["TuringDelta4"]
+
+[[lean_lib]]
+name = "TuringDelta4"
